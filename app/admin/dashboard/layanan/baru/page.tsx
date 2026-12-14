@@ -13,6 +13,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import type { Kategori } from "@/lib/types";
+import { generateSlug } from "@/lib/layanan/slug";
 
 export default function AdminTambahLayananPage() {
   const router = useRouter();
@@ -43,14 +44,6 @@ export default function AdminTambahLayananPage() {
       })
       .catch(() => setErrorMsg("Gagal memuat daftar kategori dari database"));
   }, []);
-
-  const generateSlug = (text: string) => {
-    return text
-      .toLowerCase()
-      .replace(/[^\w\s-]/g, "")
-      .replace(/\s+/g, "-")
-      .replace(/--+/g, "-");
-  };
 
   const handleNameChange = (val: string) => {
     setNamaLayanan(val);
