@@ -12,14 +12,14 @@ interface FeaturedServicesProps {
 export default function FeaturedServices({ kategoriList, layananList }: FeaturedServicesProps) {
   const services = kategoriList
     .map((kategori) => {
-      const items = layananList.filter((l) => l.kategori?.slug === kategori.slug);
-      const withPhoto = items.find((l) => l.foto && l.foto.length > 0);
-      const photo = withPhoto?.foto?.find((f) => f.is_primary) ?? withPhoto?.foto?.[0];
+      const items = layananList.filter((layanan) => layanan.kategori?.slug === kategori.slug);
+      const withPhoto = items.find((layanan) => layanan.foto && layanan.foto.length > 0);
+      const photo = withPhoto?.foto?.find((foto) => foto.is_primary) ?? withPhoto?.foto?.[0];
       return {
         kategori,
         count: items.length,
         image: photo?.file_foto ?? null,
-        examples: items.slice(0, 2).map((l) => l.nama_layanan),
+        examples: items.slice(0, 2).map((layanan) => layanan.nama_layanan),
       };
     })
     .filter((service) => service.count > 0);

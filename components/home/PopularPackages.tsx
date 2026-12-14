@@ -11,7 +11,7 @@ import type { SelectOption, TourPackage } from "@/lib/packages";
 const DEFAULT_VISIBLE = 6;
 
 const labelFor = (options: SelectOption[], value: string) =>
-  options.find((o) => o.value === value)?.label;
+  options.find((option) => option.value === value)?.label;
 
 export default function PopularPackages() {
   const {

@@ -28,8 +28,8 @@ export default async function AdminDashboardOverview() {
     getKategoriList(),
   ]);
 
-  const activeCount = layananList.filter((l) => l.is_active).length;
-  const publishedTestimoniCount = testimoniList.filter((t) => t.is_published).length;
+  const activeCount = layananList.filter((layanan) => layanan.is_active).length;
+  const publishedTestimoniCount = testimoniList.filter((testimoni) => testimoni.is_published).length;
 
   const formatRupiah = (number: number) => {
     return new Intl.NumberFormat("id-ID", {

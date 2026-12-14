@@ -69,10 +69,10 @@ export default function AdminLayananListPage() {
       });
       if (res.ok) {
         setLayananList((prev) =>
-          prev.map((l) =>
-            l.id_layanan === item.id_layanan
-              ? { ...l, is_active: !l.is_active }
-              : l
+          prev.map((layanan) =>
+            layanan.id_layanan === item.id_layanan
+              ? { ...layanan, is_active: !layanan.is_active }
+              : layanan
           )
         );
         setMsg(`Status ${item.nama_layanan} berhasil diperbarui.`);
@@ -88,7 +88,9 @@ export default function AdminLayananListPage() {
       try {
         const res = await fetch(`/api/layanan?id=${id}`, { method: "DELETE" });
         if (res.ok) {
-          setLayananList((prev) => prev.filter((l) => l.id_layanan !== id));
+          setLayananList((prev) =>
+            prev.filter((layanan) => layanan.id_layanan !== id)
+          );
           setMsg(`Layanan "${name}" berhasil dihapus.`);
           setTimeout(() => setMsg(""), MSG_TIMEOUT_MS);
         } else {
@@ -106,10 +108,10 @@ export default function AdminLayananListPage() {
       return false;
     }
     if (search.trim()) {
-      const q = search.toLowerCase();
+      const query = search.toLowerCase();
       return (
-        item.nama_layanan.toLowerCase().includes(q) ||
-        item.tujuan.toLowerCase().includes(q)
+        item.nama_layanan.toLowerCase().includes(query) ||
+        item.tujuan.toLowerCase().includes(query)
       );
     }
     return true;
@@ -174,9 +176,9 @@ export default function AdminLayananListPage() {
             className="bg-slate-50 border border-slate-200 text-xs font-medium rounded-xl px-3 py-2 text-slate-700 focus:outline-none cursor-pointer w-full sm:w-auto"
           >
             <option value="semua">Semua Kategori</option>
-            {kategoriList.map((k) => (
-              <option key={k.id_kategori} value={k.slug}>
-                {k.nama_kategori}
+            {kategoriList.map((kategori) => (
+              <option key={kategori.id_kategori} value={kategori.slug}>
+                {kategori.nama_kategori}
               </option>
             ))}
           </select>
