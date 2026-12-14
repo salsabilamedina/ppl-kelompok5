@@ -7,7 +7,7 @@ import {
   updateLayanan,
   deleteLayanan,
 } from "@/lib/dataService";
-import { getAdminSession } from "@/lib/auth";
+import { parseIdParam, requireAdmin, toErrorMessage } from "@/lib/apiHelpers";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -47,10 +47,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const session = await getAdminSession();
-  if (!session) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { session, errorResponse } = await requireAdmin();
+  if (errorResponse) return errorResponse;
 
   try {
     const body = await request.json();
@@ -70,23 +68,14 @@ export async function POST(request: Request) {
     return NextResponse.json(created, { status: 201 });
   } catch (error) {
     console.error("Error creating layanan:", error);
-    let message = "Gagal menyimpan layanan";
-    if (error instanceof Error) {
-      if (error.message.includes("layanan_slug_key")) {
-        message = "Slug URL sudah digunakan oleh layanan lain. Silakan ubah slug URL.";
-      } else {
-        message = error.message;
-      }
-    }
+    const message = toErrorMessage(error, "Gagal menyimpan layanan");
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
 
 export async function PUT(request: Request) {
-  const session = await getAdminSession();
-  if (!session) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { errorResponse } = await requireAdmin();
+  if (errorResponse) return errorResponse;
 
   try {
     const body = await request.json();
@@ -108,27 +97,18 @@ export async function PUT(request: Request) {
     return NextResponse.json(updated);
   } catch (error) {
     console.error("Error updating layanan:", error);
-    let message = "Gagal memperbarui data";
-    if (error instanceof Error) {
-      if (error.message.includes("layanan_slug_key")) {
-        message = "Slug URL sudah digunakan oleh layanan lain. Silakan ubah slug URL.";
-      } else {
-        message = error.message;
-      }
-    }
+    const message = toErrorMessage(error, "Gagal memperbarui data");
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
 
 export async function DELETE(request: Request) {
-  const session = await getAdminSession();
-  if (!session) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { errorResponse } = await requireAdmin();
+  if (errorResponse) return errorResponse;
 
   try {
     const { searchParams } = new URL(request.url);
-    const id = parseInt(searchParams.get("id") || "0", 10);
+    const id = parseIdParam(searchParams);
     if (!id) {
       return NextResponse.json({ error: "ID tidak valid" }, { status: 400 });
     }

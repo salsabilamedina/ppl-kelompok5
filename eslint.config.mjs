@@ -22,6 +22,22 @@ const eslintConfig = defineConfig([
       "@typescript-eslint/no-explicit-any": "warn",
     },
   },
+  {
+    rules: {
+      complexity: ["warn", 10],
+      "max-lines-per-function": [
+        "warn",
+        { max: 60, skipBlankLines: true, skipComments: true },
+      ],
+      "max-params": ["warn", 3],
+      "@typescript-eslint/no-magic-numbers": [
+        "warn",
+        { ignore: [0, 1, -1], ignoreArrayIndexes: true, ignoreEnums: true },
+      ],
+      "id-length": ["warn", { min: 2, exceptions: ["i", "j", "_", "e"] }],
+      "@typescript-eslint/no-explicit-any": "warn",
+    },
+  },
   eslintConfigPrettier,
   // Override default ignores of eslint-config-next.
   globalIgnores([

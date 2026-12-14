@@ -5,7 +5,7 @@ import {
   updateTestimoni,
   deleteTestimoni,
 } from "@/lib/dataService";
-import { getAdminSession } from "@/lib/auth";
+import { parseIdParam, requireAdmin } from "@/lib/apiHelpers";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -15,10 +15,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const session = await getAdminSession();
-  if (!session) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { session, errorResponse } = await requireAdmin();
+  if (errorResponse) return errorResponse;
 
   try {
     const body = await request.json();
@@ -45,10 +43,8 @@ export async function POST(request: Request) {
 }
 
 export async function PUT(request: Request) {
-  const session = await getAdminSession();
-  if (!session) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { errorResponse } = await requireAdmin();
+  if (errorResponse) return errorResponse;
 
   try {
     const body = await request.json();
@@ -71,14 +67,12 @@ export async function PUT(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const session = await getAdminSession();
-  if (!session) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { errorResponse } = await requireAdmin();
+  if (errorResponse) return errorResponse;
 
   try {
     const { searchParams } = new URL(request.url);
-    const id = parseInt(searchParams.get("id") || "0", 10);
+    const id = parseIdParam(searchParams);
     if (!id) {
       return NextResponse.json({ error: "ID tidak valid" }, { status: 400 });
     }
