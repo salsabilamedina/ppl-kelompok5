@@ -1,11 +1,10 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ExternalLink, Save } from "lucide-react";
 import type { Kategori } from "@/lib/types";
 import type { LayananFormFields } from "@/lib/layanan/payload";
-import { generateSlug } from "@/lib/layanan/slug";
+import { useLayananForm } from "@/hooks/useLayananForm";
 
 export interface LayananFormProps {
   mode: "create" | "edit";
@@ -147,45 +146,29 @@ export default function LayananForm({
   title,
   subtitle,
 }: LayananFormProps) {
-  const [namaLayanan, setNamaLayanan] = useState(initialValues.namaLayanan);
-  const [slug, setSlug] = useState(initialValues.slug);
-  const [idKategori, setIdKategori] = useState(initialValues.idKategori);
-  const [tujuan, setTujuan] = useState(initialValues.tujuan);
-  const [durasi, setDurasi] = useState(initialValues.durasi);
-  const [harga, setHarga] = useState(initialValues.harga);
-  const [isActive, setIsActive] = useState(initialValues.isActive);
-  const [deskripsi, setDeskripsi] = useState(initialValues.deskripsi);
-  const [itinerary, setItinerary] = useState(initialValues.itinerary);
-  const [fotoUrl, setFotoUrl] = useState(initialValues.fotoUrl);
-  const [includesText, setIncludesText] = useState(initialValues.includesText);
-  const [excludesText, setExcludesText] = useState(initialValues.excludesText);
-
-  const effectiveKategori =
-    idKategori || (kategoriList[0] ? String(kategoriList[0].id_kategori) : "");
-
-  const handleNameChange = (val: string) => {
-    setNamaLayanan(val);
-    if (mode === "create") {
-      setSlug(generateSlug(val));
-    }
-  };
+  const { fields, updateField, handleNameChange } = useLayananForm(
+    initialValues,
+    kategoriList,
+    mode
+  );
+  const {
+    namaLayanan,
+    slug,
+    idKategori: effectiveKategori,
+    tujuan,
+    durasi,
+    harga,
+    isActive,
+    deskripsi,
+    itinerary,
+    fotoUrl,
+    includesText,
+    excludesText,
+  } = fields;
 
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await onSubmit({
-      namaLayanan,
-      slug,
-      idKategori: effectiveKategori,
-      tujuan,
-      durasi,
-      harga,
-      isActive,
-      deskripsi,
-      itinerary,
-      fotoUrl,
-      includesText,
-      excludesText,
-    });
+    await onSubmit(fields);
   };
 
   return (
@@ -251,7 +234,7 @@ export default function LayananForm({
                 type="text"
                 required
                 value={slug}
-                onChange={(e) => setSlug(e.target.value)}
+                onChange={(e) => updateField("slug", e.target.value)}
                 placeholder={
                   mode === "create" ? "paket-wisata-bromo-sunrise-eksklusif" : undefined
                 }
@@ -267,7 +250,7 @@ export default function LayananForm({
               </label>
               <select
                 value={effectiveKategori}
-                onChange={(e) => setIdKategori(e.target.value)}
+                onChange={(e) => updateField("idKategori", e.target.value)}
                 className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-medium focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
               >
                 {kategoriList.map((k) => (
@@ -286,7 +269,7 @@ export default function LayananForm({
                 type="text"
                 required
                 value={tujuan}
-                onChange={(e) => setTujuan(e.target.value)}
+                onChange={(e) => updateField("tujuan", e.target.value)}
                 placeholder={mode === "create" ? "Contoh: Malang - Batu - Bromo" : undefined}
                 className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-medium focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
               />
@@ -300,7 +283,7 @@ export default function LayananForm({
                 type="text"
                 required
                 value={durasi}
-                onChange={(e) => setDurasi(e.target.value)}
+                onChange={(e) => updateField("durasi", e.target.value)}
                 placeholder={
                   mode === "create" ? "Contoh: 3 Hari 2 Malam / Harian" : undefined
                 }
@@ -319,7 +302,7 @@ export default function LayananForm({
                 required
                 min="0"
                 value={harga}
-                onChange={(e) => setHarga(e.target.value)}
+                onChange={(e) => updateField("harga", e.target.value)}
                 placeholder={mode === "create" ? "Contoh: 350000" : undefined}
                 className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-medium focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
               />
@@ -330,7 +313,7 @@ export default function LayananForm({
                 type="checkbox"
                 id="is_active_toggle"
                 checked={isActive}
-                onChange={(e) => setIsActive(e.target.checked)}
+                onChange={(e) => updateField("isActive", e.target.checked)}
                 className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 cursor-pointer"
               />
               <label
@@ -342,7 +325,11 @@ export default function LayananForm({
             </div>
           </div>
 
-          <FotoField fotoUrl={fotoUrl} onChange={setFotoUrl} mode={mode} />
+          <FotoField
+            fotoUrl={fotoUrl}
+            onChange={(val) => updateField("fotoUrl", val)}
+            mode={mode}
+          />
 
           <div>
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
@@ -352,7 +339,7 @@ export default function LayananForm({
               required
               rows={4}
               value={deskripsi}
-              onChange={(e) => setDeskripsi(e.target.value)}
+              onChange={(e) => updateField("deskripsi", e.target.value)}
               placeholder={
                 mode === "create"
                   ? "Jelaskan detail fasilitas armada, daya tarik destinasi, dan pengalaman berwisata yang ditawarkan..."
@@ -369,7 +356,7 @@ export default function LayananForm({
             <textarea
               rows={4}
               value={itinerary}
-              onChange={(e) => setItinerary(e.target.value)}
+              onChange={(e) => updateField("itinerary", e.target.value)}
               placeholder={
                 mode === "create"
                   ? "Hari 1: Penjemputan di bandara/stasiun, menuju hotel...\nHari 2: Eksplorasi objek wisata..."
@@ -382,8 +369,8 @@ export default function LayananForm({
           <FasilitasFields
             includesText={includesText}
             excludesText={excludesText}
-            onIncludesChange={setIncludesText}
-            onExcludesChange={setExcludesText}
+            onIncludesChange={(val) => updateField("includesText", val)}
+            onExcludesChange={(val) => updateField("excludesText", val)}
           />
 
           <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
