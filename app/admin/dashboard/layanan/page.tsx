@@ -28,27 +28,33 @@ export default function AdminLayananListPage() {
   const [categoryFilter, setCategoryFilter] = useState("semua");
   const [msg, setMsg] = useState("");
 
-  const loadData = async () => {
-    try {
-      setLoading(true);
-      const res = await fetch("/api/layanan?all=true");
-      if (res.ok) {
-        const data = await res.json();
-        setLayananList(data);
-      }
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    loadData();
+    let active = true;
+
+    fetch("/api/layanan?all=true")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data) {
+          setLayananList(data);
+        }
+      })
+      .catch((err) => console.error(err))
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
     fetch("/api/kategori")
       .then((res) => (res.ok ? res.json() : []))
-      .then(setKategoriList)
-      .catch(() => setKategoriList([]));
+      .then((data) => {
+        if (active) setKategoriList(data);
+      })
+      .catch(() => {
+        if (active) setKategoriList([]);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleToggleActive = async (item: Layanan) => {
