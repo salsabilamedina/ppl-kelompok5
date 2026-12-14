@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getProfilPerusahaan, updateProfilPerusahaan } from "@/lib/dataService";
-import { getAdminSession } from "@/lib/auth";
+import { requireAdmin } from "@/lib/apiHelpers";
 
 export async function GET() {
   const profil = await getProfilPerusahaan();
@@ -8,10 +8,8 @@ export async function GET() {
 }
 
 export async function PUT(request: Request) {
-  const session = await getAdminSession();
-  if (!session) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { errorResponse } = await requireAdmin();
+  if (errorResponse) return errorResponse;
 
   try {
     const body = await request.json();
