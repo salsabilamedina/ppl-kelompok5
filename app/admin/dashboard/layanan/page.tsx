@@ -4,6 +4,12 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Layanan, Kategori } from "@/lib/types";
 import {
+  DEFAULT_UNSPLASH_PHOTO_ID,
+  LAYANAN_LIST_THUMB_WIDTH,
+  MSG_TIMEOUT_MS,
+  unsplashUrl,
+} from "@/lib/constants";
+import {
   Plus,
   Search,
   Filter,
@@ -66,7 +72,7 @@ export default function AdminLayananListPage() {
           )
         );
         setMsg(`Status ${item.nama_layanan} berhasil diperbarui.`);
-        setTimeout(() => setMsg(""), 3000);
+        setTimeout(() => setMsg(""), MSG_TIMEOUT_MS);
       }
     } catch {
       alert("Gagal memperbarui status");
@@ -80,7 +86,7 @@ export default function AdminLayananListPage() {
         if (res.ok) {
           setLayananList((prev) => prev.filter((l) => l.id_layanan !== id));
           setMsg(`Layanan "${name}" berhasil dihapus.`);
-          setTimeout(() => setMsg(""), 3000);
+          setTimeout(() => setMsg(""), MSG_TIMEOUT_MS);
         } else {
           const err = await res.json().catch(() => ({}));
           alert(err.error || "Gagal menghapus layanan");
@@ -206,7 +212,10 @@ export default function AdminLayananListPage() {
                           style={{
                             backgroundImage: `url(${
                               item.foto?.[0]?.file_foto ||
-                              "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=150&q=80"
+                              unsplashUrl(
+                                DEFAULT_UNSPLASH_PHOTO_ID,
+                                LAYANAN_LIST_THUMB_WIDTH
+                              )
                             })`,
                           }}
                         />

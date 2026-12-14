@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { ProfilPerusahaan } from "@/lib/types";
+import { PROFIL_MSG_TIMEOUT_MS } from "@/lib/constants";
 import { Building2, Save, CheckCircle, Phone, Mail, MapPin, ShieldCheck } from "lucide-react";
 
 export default function AdminProfilPage() {
@@ -51,7 +52,7 @@ export default function AdminProfilPage() {
 
       if (res.ok) {
         setMsg("Informasi profil dan kontak WhatsApp berhasil diperbarui.");
-        setTimeout(() => setMsg(""), 4000);
+        setTimeout(() => setMsg(""), PROFIL_MSG_TIMEOUT_MS);
       }
     } catch {
       alert("Gagal memperbarui profil");
