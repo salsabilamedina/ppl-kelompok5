@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { Testimoni } from "@/lib/types";
+import { useFlashMessage } from "@/hooks/useFlashMessage";
 import {
   MessageSquareHeart,
   Plus,
@@ -16,7 +17,7 @@ import {
 export default function AdminTestimoniPage() {
   const [testimoniList, setTestimoniList] = useState<Testimoni[]>([]);
   const [loading, setLoading] = useState(true);
-  const [msg, setMsg] = useState("");
+  const { message: msg, showMessage } = useFlashMessage();
 
   // Add modal state
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -65,8 +66,7 @@ export default function AdminTestimoniPage() {
               : t
           )
         );
-        setMsg(`Status testimoni ${item.nama_pelanggan} diperbarui.`);
-        setTimeout(() => setMsg(""), 3000);
+        showMessage(`Status testimoni ${item.nama_pelanggan} diperbarui.`);
       }
     } catch {
       alert("Gagal memperbarui status publikasi");
@@ -81,8 +81,7 @@ export default function AdminTestimoniPage() {
         });
         if (res.ok) {
           setTestimoniList((prev) => prev.filter((t) => t.id_testimoni !== id));
-          setMsg(`Testimoni dari ${name} berhasil dihapus.`);
-          setTimeout(() => setMsg(""), 3000);
+          showMessage(`Testimoni dari ${name} berhasil dihapus.`);
         }
       } catch {
         alert("Gagal menghapus testimoni");
@@ -114,8 +113,7 @@ export default function AdminTestimoniPage() {
         setNamaLayanan("");
         setUlasan("");
         setRating(5);
-        setMsg("Testimoni baru berhasil ditambahkan!");
-        setTimeout(() => setMsg(""), 3000);
+        showMessage("Testimoni baru berhasil ditambahkan!");
       }
     } catch {
       alert("Gagal menambahkan testimoni");
