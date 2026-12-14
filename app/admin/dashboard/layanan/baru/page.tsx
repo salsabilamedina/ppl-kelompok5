@@ -14,6 +14,10 @@ import {
 } from "lucide-react";
 import type { Kategori } from "@/lib/types";
 import { generateSlug } from "@/lib/layanan/slug";
+import {
+  buildLayananPayload,
+  validateLayananCreateInput,
+} from "@/lib/layanan/payload";
 
 export default function AdminTambahLayananPage() {
   const router = useRouter();
@@ -56,42 +60,25 @@ export default function AdminTambahLayananPage() {
     setErrorMsg("");
 
     try {
-      const parsedHarga = parseFloat(harga) || 0;
-      if (parsedHarga <= 0) {
-        throw new Error("Harga harus lebih dari 0");
-      }
-      if (!idKategori) {
-        throw new Error("Pilih kategori layanan terlebih dahulu");
+      const validationError = validateLayananCreateInput(harga, idKategori);
+      if (validationError) {
+        throw new Error(validationError);
       }
 
-      // Convert includes & excludes
-      const includeList = includesText
-        .split("\n")
-        .map((s) => s.trim())
-        .filter(Boolean)
-        .map((nama_fasilitas) => ({ nama_fasilitas, tipe: "include" as const }));
-
-      const excludeList = excludesText
-        .split("\n")
-        .map((s) => s.trim())
-        .filter(Boolean)
-        .map((nama_fasilitas) => ({ nama_fasilitas, tipe: "exclude" as const }));
-
-      const finalFoto = fotoUrl.trim() || "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80";
-
-      const payload = {
-        nama_layanan: namaLayanan,
-        slug: slug || generateSlug(namaLayanan),
-        id_kategori: parseInt(idKategori, 10),
+      const payload = buildLayananPayload({
+        namaLayanan,
+        slug,
+        idKategori,
         tujuan,
         durasi,
-        harga: parsedHarga,
-        is_active: isActive,
+        harga,
+        isActive,
         deskripsi,
         itinerary,
-        foto: [{ file_foto: finalFoto, is_primary: true }],
-        fasilitas: [...includeList, ...excludeList],
-      };
+        fotoUrl,
+        includesText,
+        excludesText,
+      });
 
       const res = await fetch("/api/layanan", {
         method: "POST",

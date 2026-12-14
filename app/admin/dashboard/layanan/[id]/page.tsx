@@ -5,6 +5,7 @@ import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Save, Trash2, ExternalLink } from "lucide-react";
 import { Kategori, Layanan } from "@/lib/types";
+import { buildLayananPayload } from "@/lib/layanan/payload";
 
 export default function AdminEditLayananPage() {
   const router = useRouter();
@@ -77,36 +78,23 @@ export default function AdminEditLayananPage() {
     setErrorMsg("");
 
     try {
-      const parsedHarga = parseFloat(harga) || 0;
-
-      const includeList = includesText
-        .split("\n")
-        .map((s) => s.trim())
-        .filter(Boolean)
-        .map((nama_fasilitas) => ({ nama_fasilitas, tipe: "include" as const }));
-
-      const excludeList = excludesText
-        .split("\n")
-        .map((s) => s.trim())
-        .filter(Boolean)
-        .map((nama_fasilitas) => ({ nama_fasilitas, tipe: "exclude" as const }));
-
-      const finalFoto = fotoUrl.trim() || "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80";
-
-      const payload = {
-        id_layanan: id,
-        nama_layanan: namaLayanan,
-        slug,
-        id_kategori: parseInt(idKategori, 10),
-        tujuan,
-        durasi,
-        harga: parsedHarga,
-        is_active: isActive,
-        deskripsi,
-        itinerary,
-        foto: [{ file_foto: finalFoto, is_primary: true }],
-        fasilitas: [...includeList, ...excludeList],
-      };
+      const payload = buildLayananPayload(
+        {
+          namaLayanan,
+          slug,
+          idKategori,
+          tujuan,
+          durasi,
+          harga,
+          isActive,
+          deskripsi,
+          itinerary,
+          fotoUrl,
+          includesText,
+          excludesText,
+        },
+        id
+      );
 
       const res = await fetch("/api/layanan", {
         method: "PUT",
