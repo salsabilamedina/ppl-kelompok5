@@ -5,6 +5,27 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Lock, User, Eye, EyeOff, ShieldCheck, ArrowRight, AlertCircle } from "lucide-react";
 
+async function requestAdminLogin(username: string, password: string): Promise<void> {
+  const res = await fetch("/api/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password }),
+  });
+
+  const data = await res.json();
+
+  if (!res.ok) {
+    throw new Error(data.error || "Gagal masuk");
+  }
+}
+
+function getLoginErrorMessage(err: unknown): string {
+  if (err instanceof Error) {
+    return err.message;
+  }
+  return "Terjadi kesalahan saat login";
+}
+
 export default function AdminLoginPage() {
   const router = useRouter();
   const [username, setUsername] = useState("");
@@ -19,27 +40,11 @@ export default function AdminLoginPage() {
     setLoading(true);
 
     try {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password }),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.error || "Gagal masuk");
-      }
-
-      // Successful login
+      await requestAdminLogin(username, password);
       router.push("/admin/dashboard");
       router.refresh();
     } catch (err: unknown) {
-      if (err instanceof Error) {
-        setErrorMsg(err.message);
-      } else {
-        setErrorMsg("Terjadi kesalahan saat login");
-      }
+      setErrorMsg(getLoginErrorMessage(err));
     } finally {
       setLoading(false);
     }
