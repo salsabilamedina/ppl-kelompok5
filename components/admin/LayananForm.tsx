@@ -253,9 +253,9 @@ export default function LayananForm({
                 onChange={(e) => updateField("idKategori", e.target.value)}
                 className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-medium focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
               >
-                {kategoriList.map((k) => (
-                  <option key={k.id_kategori} value={k.id_kategori}>
-                    {k.nama_kategori}
+                {kategoriList.map((kategori) => (
+                  <option key={kategori.id_kategori} value={kategori.id_kategori}>
+                    {kategori.nama_kategori}
                   </option>
                 ))}
               </select>

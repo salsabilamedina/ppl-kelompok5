@@ -7,7 +7,25 @@ interface TestimoniCardProps {
   onDelete: (id: number, name: string) => void;
 }
 
-const STAR_INDICES = [0, 1, 2, 3, 4];
+const MAX_STARS = 5;
+const STAR_INDICES = Array.from({ length: MAX_STARS }, (_, index) => index);
+
+function StarRating({ rating }: { rating: number }) {
+  return (
+    <div className="flex items-center gap-1">
+      {STAR_INDICES.map((starIndex) => (
+        <Star
+          key={starIndex}
+          className={`w-4 h-4 ${
+            starIndex < rating
+              ? "text-amber-400 fill-amber-400"
+              : "text-slate-200"
+          }`}
+        />
+      ))}
+    </div>
+  );
+}
 
 export default function TestimoniCard({
   item,
@@ -18,18 +36,7 @@ export default function TestimoniCard({
     <div className="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between shadow-sm hover:shadow-md transition-all">
       <div>
         <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-1">
-            {STAR_INDICES.map((starIndex) => (
-              <Star
-                key={starIndex}
-                className={`w-4 h-4 ${
-                  starIndex < item.rating
-                    ? "text-amber-400 fill-amber-400"
-                    : "text-slate-200"
-                }`}
-              />
-            ))}
-          </div>
+          <StarRating rating={item.rating} />
 
           <button
             onClick={() => onTogglePublish(item)}

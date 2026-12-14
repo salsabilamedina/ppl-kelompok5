@@ -104,7 +104,9 @@ export default function CatalogFilterBar({
           Semua Layanan ({allLayanan.length})
         </button>
         {kategoriList.map((kat) => {
-          const count = allLayanan.filter((l) => l.kategori?.slug === kat.slug).length;
+          const count = allLayanan.filter(
+            (layanan) => layanan.kategori?.slug === kat.slug
+          ).length;
           const isSelected = selectedCategory === kat.slug;
           return (
             <button

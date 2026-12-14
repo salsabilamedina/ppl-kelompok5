@@ -41,7 +41,7 @@ export default function ServiceDetailView({
         ];
 
   const [activePhoto, setActivePhoto] = useState(
-    photos.find((f) => f.is_primary)?.file_foto || photos[0].file_foto
+    photos.find((photo) => photo.is_primary)?.file_foto || photos[0].file_foto
   );
 
   const waUrl = `https://wa.me/${profil.kontak_whatsapp}?text=${encodeURIComponent(
@@ -51,8 +51,10 @@ export default function ServiceDetailView({
     `Halo Admin AS.Tour, saya ingin berkonsultasi custom trip untuk ${layanan.nama_layanan}`
   )}`;
 
-  const includes = layanan.fasilitas?.filter((f) => f.tipe === "include") || [];
-  const excludes = layanan.fasilitas?.filter((f) => f.tipe === "exclude") || [];
+  const includes =
+    layanan.fasilitas?.filter((facility) => facility.tipe === "include") || [];
+  const excludes =
+    layanan.fasilitas?.filter((facility) => facility.tipe === "exclude") || [];
 
   const handleShare = () => {
     if (typeof navigator !== "undefined" && navigator.share) {

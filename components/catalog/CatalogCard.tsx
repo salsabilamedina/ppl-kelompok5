@@ -15,7 +15,8 @@ export default function CatalogCard({
 }: CatalogCardProps) {
   const primaryPhoto =
     item.foto && item.foto.length > 0
-      ? item.foto.find((f) => f.is_primary)?.file_foto || item.foto[0].file_foto
+      ? item.foto.find((photo) => photo.is_primary)?.file_foto ||
+        item.foto[0].file_foto
       : fallbackImageUrl;
 
   return (

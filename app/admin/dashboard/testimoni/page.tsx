@@ -1,13 +1,13 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Testimoni } from "@/lib/types";
+import { Plus, CheckCircle } from "lucide-react";
+import type { Testimoni } from "@/lib/types";
 import { useFlashMessage } from "@/hooks/useFlashMessage";
 import TestimoniCard from "@/components/admin/TestimoniCard";
 import TestimoniModal, {
   type TestimoniFormValues,
 } from "@/components/admin/TestimoniModal";
-import { Plus, CheckCircle } from "lucide-react";
 
 const INITIAL_MODAL_VALUES: TestimoniFormValues = {
   namaPelanggan: "",
@@ -16,6 +16,45 @@ const INITIAL_MODAL_VALUES: TestimoniFormValues = {
   rating: 5,
   isPublished: true,
 };
+
+function TestimoniGrid({
+  loading,
+  testimoniList,
+  onTogglePublish,
+  onDelete,
+}: {
+  loading: boolean;
+  testimoniList: Testimoni[];
+  onTogglePublish: (item: Testimoni) => void;
+  onDelete: (id: number, name: string) => void;
+}) {
+  if (loading) {
+    return (
+      <div className="col-span-full p-12 text-center text-xs text-slate-500 font-semibold">
+        Memuat daftar ulasan pelanggan...
+      </div>
+    );
+  }
+  if (testimoniList.length === 0) {
+    return (
+      <div className="col-span-full p-12 text-center text-xs text-slate-500">
+        Belum ada data ulasan testimoni.
+      </div>
+    );
+  }
+  return (
+    <>
+      {testimoniList.map((item) => (
+        <TestimoniCard
+          key={item.id_testimoni}
+          item={item}
+          onTogglePublish={onTogglePublish}
+          onDelete={onDelete}
+        />
+      ))}
+    </>
+  );
+}
 
 export default function AdminTestimoniPage() {
   const [testimoniList, setTestimoniList] = useState<Testimoni[]>([]);
@@ -26,23 +65,20 @@ export default function AdminTestimoniPage() {
     useState<TestimoniFormValues>(INITIAL_MODAL_VALUES);
   const [submitting, setSubmitting] = useState(false);
 
-  const loadData = async () => {
-    try {
-      setLoading(true);
-      const res = await fetch("/api/testimoni?all=true");
-      if (res.ok) {
-        const data = await res.json();
-        setTestimoniList(data);
-      }
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    loadData();
+    let active = true;
+    fetch("/api/testimoni?all=true")
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data: Testimoni[]) => {
+        if (active) setTestimoniList(data);
+      })
+      .catch((err) => console.error(err))
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleTogglePublish = async (item: Testimoni) => {
@@ -57,10 +93,10 @@ export default function AdminTestimoniPage() {
       });
       if (res.ok) {
         setTestimoniList((prev) =>
-          prev.map((t) =>
-            t.id_testimoni === item.id_testimoni
-              ? { ...t, is_published: !t.is_published }
-              : t
+          prev.map((row) =>
+            row.id_testimoni === item.id_testimoni
+              ? { ...row, is_published: !row.is_published }
+              : row
           )
         );
         showMessage(`Status testimoni ${item.nama_pelanggan} diperbarui.`);
@@ -77,7 +113,9 @@ export default function AdminTestimoniPage() {
     try {
       const res = await fetch(`/api/testimoni?id=${id}`, { method: "DELETE" });
       if (res.ok) {
-        setTestimoniList((prev) => prev.filter((t) => t.id_testimoni !== id));
+        setTestimoniList((prev) =>
+          prev.filter((row) => row.id_testimoni !== id)
+        );
         showMessage(`Testimoni dari ${name} berhasil dihapus.`);
       }
     } catch {
@@ -143,24 +181,12 @@ export default function AdminTestimoniPage() {
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {loading ? (
-          <div className="col-span-full p-12 text-center text-xs text-slate-500 font-semibold">
-            Memuat daftar ulasan pelanggan...
-          </div>
-        ) : testimoniList.length === 0 ? (
-          <div className="col-span-full p-12 text-center text-xs text-slate-500">
-            Belum ada data ulasan testimoni.
-          </div>
-        ) : (
-          testimoniList.map((item) => (
-            <TestimoniCard
-              key={item.id_testimoni}
-              item={item}
-              onTogglePublish={handleTogglePublish}
-              onDelete={handleDelete}
-            />
-          ))
-        )}
+        <TestimoniGrid
+          loading={loading}
+          testimoniList={testimoniList}
+          onTogglePublish={handleTogglePublish}
+          onDelete={handleDelete}
+        />
       </div>
 
       {isModalOpen && (

@@ -9,8 +9,8 @@ import { buildLayananPayload, type LayananFormFields } from "@/lib/layanan/paylo
 function layananToFormFields(item: Layanan): LayananFormFields {
   const formatFacilities = (tipe: "include" | "exclude") =>
     item.fasilitas
-      ?.filter((f) => f.tipe === tipe)
-      .map((f) => f.nama_fasilitas)
+      ?.filter((facility) => facility.tipe === tipe)
+      .map((facility) => facility.nama_fasilitas)
       .join("\n") || "";
 
   return {
@@ -48,7 +48,7 @@ export default function AdminEditLayananPage() {
     ])
       .then(([list, kategori]: [Layanan[], Kategori[]]) => {
         setKategoriList(kategori);
-        const item = list.find((l) => l.id_layanan === id);
+        const item = list.find((layanan) => layanan.id_layanan === id);
         if (item) {
           setInitialValues(layananToFormFields(item));
         } else {

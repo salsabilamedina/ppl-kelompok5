@@ -19,7 +19,8 @@ interface TestimoniModalProps {
   onSubmit: (e: React.FormEvent) => void;
 }
 
-const RATING_STARS = [1, 2, 3, 4, 5];
+const MAX_STARS = 5;
+const RATING_STARS = Array.from({ length: MAX_STARS }, (_, index) => index + 1);
 
 function RatingSelector({
   rating,
