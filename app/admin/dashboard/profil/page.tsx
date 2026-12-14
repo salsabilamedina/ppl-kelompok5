@@ -3,10 +3,9 @@
 import { useState, useEffect } from "react";
 import { ProfilPerusahaan } from "@/lib/types";
 import { PROFIL_MSG_TIMEOUT_MS } from "@/lib/constants";
-import { Building2, Save, CheckCircle, Phone, Mail, MapPin, ShieldCheck } from "lucide-react";
+import { Save, CheckCircle, Phone, Mail } from "lucide-react";
 
 export default function AdminProfilPage() {
-  const [profil, setProfil] = useState<ProfilPerusahaan | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState("");
@@ -21,7 +20,6 @@ export default function AdminProfilPage() {
     fetch("/api/profil")
       .then((res) => res.json())
       .then((data: ProfilPerusahaan) => {
-        setProfil(data);
         setNamaPerusahaan(data.nama_perusahaan);
         setDeskripsiProfil(data.deskripsi_profil);
         setAlamat(data.alamat);

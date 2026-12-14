@@ -6,7 +6,6 @@ import {
   getLayananList,
   getKategoriList,
 } from "@/lib/dataService";
-import { Compass } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 

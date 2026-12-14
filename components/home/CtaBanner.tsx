@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { ArrowRight, Clock, MessageCircle, Plane } from "lucide-react";
+import { ArrowRight, MessageCircle, Plane } from "lucide-react";
 import { buildWhatsAppUrl } from "@/lib/landingData";
 
 interface CtaBannerProps {

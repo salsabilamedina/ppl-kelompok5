@@ -1,5 +1,5 @@
 import { getKategoriList, getLayananList } from "@/lib/dataService";
-import { Layers, Tag } from "lucide-react";
+import { Tag } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 

@@ -15,10 +15,8 @@ import {
   Filter,
   Trash2,
   Edit,
-  Eye,
   CheckCircle,
   XCircle,
-  AlertCircle,
   ExternalLink,
 } from "lucide-react";
 

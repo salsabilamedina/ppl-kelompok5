@@ -1,6 +1,6 @@
 import { MessageCircle } from "lucide-react";
 import SafeImage from "@/components/ui/SafeImage";
-import { buildWhatsAppUrl, heroHighlights, heroImage } from "@/lib/landingData";
+import { buildWhatsAppUrl, heroImage } from "@/lib/landingData";
 
 interface HeroProps {
   whatsappNumber: string;
