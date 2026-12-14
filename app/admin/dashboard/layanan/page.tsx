@@ -4,15 +4,19 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Layanan, Kategori } from "@/lib/types";
 import {
+  DEFAULT_UNSPLASH_PHOTO_ID,
+  LAYANAN_LIST_THUMB_WIDTH,
+  MSG_TIMEOUT_MS,
+  unsplashUrl,
+} from "@/lib/constants";
+import {
   Plus,
   Search,
   Filter,
   Trash2,
   Edit,
-  Eye,
   CheckCircle,
   XCircle,
-  AlertCircle,
   ExternalLink,
 } from "lucide-react";
 
@@ -24,27 +28,33 @@ export default function AdminLayananListPage() {
   const [categoryFilter, setCategoryFilter] = useState("semua");
   const [msg, setMsg] = useState("");
 
-  const loadData = async () => {
-    try {
-      setLoading(true);
-      const res = await fetch("/api/layanan?all=true");
-      if (res.ok) {
-        const data = await res.json();
-        setLayananList(data);
-      }
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    loadData();
+    let active = true;
+
+    fetch("/api/layanan?all=true")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data) {
+          setLayananList(data);
+        }
+      })
+      .catch((err) => console.error(err))
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
     fetch("/api/kategori")
       .then((res) => (res.ok ? res.json() : []))
-      .then(setKategoriList)
-      .catch(() => setKategoriList([]));
+      .then((data) => {
+        if (active) setKategoriList(data);
+      })
+      .catch(() => {
+        if (active) setKategoriList([]);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleToggleActive = async (item: Layanan) => {
@@ -59,14 +69,14 @@ export default function AdminLayananListPage() {
       });
       if (res.ok) {
         setLayananList((prev) =>
-          prev.map((l) =>
-            l.id_layanan === item.id_layanan
-              ? { ...l, is_active: !l.is_active }
-              : l
+          prev.map((layanan) =>
+            layanan.id_layanan === item.id_layanan
+              ? { ...layanan, is_active: !layanan.is_active }
+              : layanan
           )
         );
         setMsg(`Status ${item.nama_layanan} berhasil diperbarui.`);
-        setTimeout(() => setMsg(""), 3000);
+        setTimeout(() => setMsg(""), MSG_TIMEOUT_MS);
       }
     } catch {
       alert("Gagal memperbarui status");
@@ -78,9 +88,11 @@ export default function AdminLayananListPage() {
       try {
         const res = await fetch(`/api/layanan?id=${id}`, { method: "DELETE" });
         if (res.ok) {
-          setLayananList((prev) => prev.filter((l) => l.id_layanan !== id));
+          setLayananList((prev) =>
+            prev.filter((layanan) => layanan.id_layanan !== id)
+          );
           setMsg(`Layanan "${name}" berhasil dihapus.`);
-          setTimeout(() => setMsg(""), 3000);
+          setTimeout(() => setMsg(""), MSG_TIMEOUT_MS);
         } else {
           const err = await res.json().catch(() => ({}));
           alert(err.error || "Gagal menghapus layanan");
@@ -96,10 +108,10 @@ export default function AdminLayananListPage() {
       return false;
     }
     if (search.trim()) {
-      const q = search.toLowerCase();
+      const query = search.toLowerCase();
       return (
-        item.nama_layanan.toLowerCase().includes(q) ||
-        item.tujuan.toLowerCase().includes(q)
+        item.nama_layanan.toLowerCase().includes(query) ||
+        item.tujuan.toLowerCase().includes(query)
       );
     }
     return true;
@@ -164,9 +176,9 @@ export default function AdminLayananListPage() {
             className="bg-slate-50 border border-slate-200 text-xs font-medium rounded-xl px-3 py-2 text-slate-700 focus:outline-none cursor-pointer w-full sm:w-auto"
           >
             <option value="semua">Semua Kategori</option>
-            {kategoriList.map((k) => (
-              <option key={k.id_kategori} value={k.slug}>
-                {k.nama_kategori}
+            {kategoriList.map((kategori) => (
+              <option key={kategori.id_kategori} value={kategori.slug}>
+                {kategori.nama_kategori}
               </option>
             ))}
           </select>
@@ -206,7 +218,10 @@ export default function AdminLayananListPage() {
                           style={{
                             backgroundImage: `url(${
                               item.foto?.[0]?.file_foto ||
-                              "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=150&q=80"
+                              unsplashUrl(
+                                DEFAULT_UNSPLASH_PHOTO_ID,
+                                LAYANAN_LIST_THUMB_WIDTH
+                              )
                             })`,
                           }}
                         />

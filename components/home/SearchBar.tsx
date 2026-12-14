@@ -7,7 +7,7 @@ import { buildWhatsAppUrl } from "@/lib/landingData";
 import { emptyFilters, type SelectOption, type TourFilters } from "@/lib/packages";
 
 const labelFor = (options: SelectOption[], value: string) =>
-  options.find((o) => o.value === value)?.label;
+  options.find((option) => option.value === value)?.label;
 
 export default function SearchBar() {
   const { filters, filterOptions, results, hasSearched, applyFilters, clearFilters, whatsappNumber } =
@@ -150,9 +150,9 @@ function SelectField({ label, placeholder, options, value, onChange }: SelectFie
           className="h-12 w-full cursor-pointer appearance-none rounded-xl border border-slate-200 bg-slate-50 pl-4 pr-10 text-sm font-medium text-slate-800 outline-none transition focus:border-ocean-500 focus:bg-white focus:ring-2 focus:ring-ocean-500/20"
         >
           <option value="">{placeholder}</option>
-          {options.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
+          {options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
             </option>
           ))}
         </select>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Clock, MessageCircle, Plane } from "lucide-react";
+import { ArrowRight, MessageCircle, Plane } from "lucide-react";
 import { buildWhatsAppUrl } from "@/lib/landingData";
 
 interface CtaBannerProps {
@@ -46,13 +46,13 @@ export default function CtaBanner({ whatsappNumber }: CtaBannerProps) {
             <MessageCircle className="h-4 w-4" aria-hidden="true" />
             Rencanakan Perjalanan
           </a>
-          <a
+          <Link
             href="/katalog"
             className="inline-flex items-center gap-2 rounded-xl bg-grey-900 px-7 py-3.5 text-sm font-bold text-white shadow-lg transition hover:bg-blue-900"
           >
             Lihat katalog layanan
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </a>
+          </Link>
         </div>
 
 

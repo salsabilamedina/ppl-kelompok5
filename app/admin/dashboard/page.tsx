@@ -13,6 +13,11 @@ import {
   getTestimoniList,
   getKategoriList,
 } from "@/lib/dataService";
+import {
+  DASHBOARD_THUMB_WIDTH,
+  DEFAULT_UNSPLASH_PHOTO_ID,
+  unsplashUrl,
+} from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
 
@@ -23,8 +28,8 @@ export default async function AdminDashboardOverview() {
     getKategoriList(),
   ]);
 
-  const activeCount = layananList.filter((l) => l.is_active).length;
-  const publishedTestimoniCount = testimoniList.filter((t) => t.is_published).length;
+  const activeCount = layananList.filter((layanan) => layanan.is_active).length;
+  const publishedTestimoniCount = testimoniList.filter((testimoni) => testimoni.is_published).length;
 
   const formatRupiah = (number: number) => {
     return new Intl.NumberFormat("id-ID", {
@@ -188,7 +193,10 @@ export default async function AdminDashboardOverview() {
                         style={{
                           backgroundImage: `url(${
                             item.foto?.[0]?.file_foto ||
-                            "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=100&q=80"
+                            unsplashUrl(
+                              DEFAULT_UNSPLASH_PHOTO_ID,
+                              DASHBOARD_THUMB_WIDTH
+                            )
                           })`,
                         }}
                       />

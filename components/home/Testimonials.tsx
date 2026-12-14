@@ -8,12 +8,12 @@ interface TestimonialsProps {
 const MAX_ITEMS = 3;
 
 export default function Testimonials({ testimonials }: TestimonialsProps) {
-  const items = testimonials.slice(0, MAX_ITEMS).map((t) => ({
-    id: t.id_testimoni,
-    name: t.nama_pelanggan,
-    context: t.nama_layanan || "Pelanggan AS. TOUR TRAVEL",
-    quote: t.ulasan,
-    rating: Math.min(5, Math.max(1, Math.round(t.rating))),
+  const items = testimonials.slice(0, MAX_ITEMS).map((testimoni) => ({
+    id: testimoni.id_testimoni,
+    name: testimoni.nama_pelanggan,
+    context: testimoni.nama_layanan || "Pelanggan AS. TOUR TRAVEL",
+    quote: testimoni.ulasan,
+    rating: Math.min(5, Math.max(1, Math.round(testimoni.rating))),
   }));
 
   if (items.length === 0) return null;

@@ -1,5 +1,5 @@
 import { getKategoriList, getLayananList } from "@/lib/dataService";
-import { Layers, Tag } from "lucide-react";
+import { Tag } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +33,7 @@ export default async function AdminKategoriPage() {
             </thead>
             <tbody className="divide-y divide-slate-100 text-xs text-slate-700">
               {kategoriList.map((kat) => {
-                const count = layananList.filter((l) => l.kategori?.slug === kat.slug).length;
+                const count = layananList.filter((layanan) => layanan.kategori?.slug === kat.slug).length;
                 return (
                   <tr key={kat.id_kategori} className="hover:bg-slate-50/50">
                     <td className="py-4 px-6 font-mono text-slate-400">
