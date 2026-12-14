@@ -5,6 +5,7 @@ import { ArrowLeft, ExternalLink, Save } from "lucide-react";
 import type { Kategori } from "@/lib/types";
 import type { LayananFormFields } from "@/lib/layanan/payload";
 import { useLayananForm } from "@/hooks/useLayananForm";
+import { FOTO_PRESETS } from "@/lib/constants";
 
 export interface LayananFormProps {
   mode: "create" | "edit";
@@ -18,25 +19,6 @@ export interface LayananFormProps {
   title: string;
   subtitle: string;
 }
-
-const PHOTO_PRESETS = [
-  {
-    label: "Bromo",
-    url: "https://images.unsplash.com/photo-1588668214407-6ea9a6d8c272?auto=format&fit=crop&w=1200&q=80",
-  },
-  {
-    label: "Jogja",
-    url: "https://images.unsplash.com/photo-1584810359583-96fc3448beaa?auto=format&fit=crop&w=1200&q=80",
-  },
-  {
-    label: "Ziarah",
-    url: "https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format&fit=crop&w=1200&q=80",
-  },
-  {
-    label: "Offroad / Bus",
-    url: "https://images.unsplash.com/photo-1544644181-1484b3fdfc62?auto=format&fit=crop&w=1200&q=80",
-  },
-];
 
 function FotoField({
   fotoUrl,
@@ -55,7 +37,7 @@ function FotoField({
         </label>
         <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
           <span>Preset cepat:</span>
-          {PHOTO_PRESETS.map((preset) => (
+          {FOTO_PRESETS.map((preset) => (
             <button
               key={preset.label}
               type="button"

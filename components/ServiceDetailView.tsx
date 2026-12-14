@@ -4,6 +4,11 @@ import { useState } from "react";
 import Link from "next/link";
 import { Calendar, ChevronRight, Clock, MapPin, Share2 } from "lucide-react";
 import type { Layanan, ProfilPerusahaan } from "@/lib/types";
+import {
+  DEFAULT_FOTO_URL,
+  DEFAULT_UNSPLASH_PHOTO_ID,
+  unsplashUrl,
+} from "@/lib/constants";
 import ServiceGallery from "@/components/service/ServiceGallery";
 import ServiceFacilities from "@/components/service/ServiceFacilities";
 import ServiceBookingSidebar from "@/components/service/ServiceBookingSidebar";
@@ -34,8 +39,7 @@ export default function ServiceDetailView({
           {
             id_foto: 1,
             id_layanan: layanan.id_layanan,
-            file_foto:
-              "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80",
+            file_foto: DEFAULT_FOTO_URL,
             is_primary: true,
           },
         ];
@@ -155,7 +159,7 @@ export default function ServiceDetailView({
       <RelatedServices
         relatedLayanan={relatedLayanan}
         formatPrice={formatRupiah}
-        fallbackImageUrl="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=400&q=80"
+        fallbackImageUrl={unsplashUrl(DEFAULT_UNSPLASH_PHOTO_ID, 400)}
       />
     </div>
   );

@@ -3,6 +3,7 @@
 import { useState, useMemo } from "react";
 import { Compass } from "lucide-react";
 import type { Kategori, Layanan } from "@/lib/types";
+import { DEFAULT_UNSPLASH_PHOTO_ID, unsplashUrl } from "@/lib/constants";
 import CatalogFilterBar from "@/components/catalog/CatalogFilterBar";
 import CatalogCard from "@/components/catalog/CatalogCard";
 
@@ -136,7 +137,7 @@ export default function CatalogView({
               key={item.id_layanan}
               item={item}
               formattedPrice={formatRupiah(item.harga)}
-              fallbackImageUrl="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80"
+              fallbackImageUrl={unsplashUrl(DEFAULT_UNSPLASH_PHOTO_ID, 800)}
             />
           ))}
         </div>

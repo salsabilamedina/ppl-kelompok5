@@ -1,3 +1,4 @@
+import { DEFAULT_FOTO_URL } from "@/lib/constants";
 import { generateSlug } from "./slug";
 
 export interface FasilitasItem {
@@ -19,9 +20,6 @@ export interface LayananFormFields {
   includesText: string;
   excludesText: string;
 }
-
-const FALLBACK_FOTO_URL =
-  "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80";
 
 /**
  * Mengubah teks fasilitas per baris menjadi daftar objek fasilitas.
@@ -75,7 +73,7 @@ export function buildLayananPayload(
   idLayanan?: number
 ) {
   const parsedHarga = parseFloat(fields.harga) || 0;
-  const finalFoto = fields.fotoUrl.trim() || FALLBACK_FOTO_URL;
+  const finalFoto = fields.fotoUrl.trim() || DEFAULT_FOTO_URL;
   const basePayload = {
     nama_layanan: fields.namaLayanan,
     slug:
