@@ -23,6 +23,42 @@ interface AdminUser {
   nama: string;
 }
 
+const ADMIN_MENU_ITEMS = [
+  {
+    label: "Ringkasan",
+    href: "/admin/dashboard",
+    icon: LayoutDashboard,
+    exact: true,
+  },
+  {
+    label: "Katalog Layanan",
+    href: "/admin/dashboard/layanan",
+    icon: Layers,
+    exact: false,
+  },
+  {
+    label: "Ulasan & Testimoni",
+    href: "/admin/dashboard/testimoni",
+    icon: MessageSquareHeart,
+    exact: false,
+  },
+  {
+    label: "Profil Perusahaan",
+    href: "/admin/dashboard/profil",
+    icon: Building2,
+    exact: false,
+  },
+];
+
+async function fetchCurrentAdmin(): Promise<AdminUser | null> {
+  const res = await fetch("/api/auth/me");
+  if (!res.ok) {
+    return null;
+  }
+  const data = await res.json();
+  return data?.user ?? null;
+}
+
 export default function AdminDashboardLayout({
   children,
 }: {
@@ -34,18 +70,13 @@ export default function AdminDashboardLayout({
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   useEffect(() => {
-    fetch("/api/auth/me")
-      .then((res) => {
-        if (!res.ok) {
+    fetchCurrentAdmin()
+      .then((adminUser) => {
+        if (!adminUser) {
           router.push("/admin/login");
-          return null;
+          return;
         }
-        return res.json();
-      })
-      .then((data) => {
-        if (data && data.user) {
-          setUser(data.user);
-        }
+        setUser(adminUser);
       })
       .catch(() => {
         router.push("/admin/login");
@@ -59,33 +90,6 @@ export default function AdminDashboardLayout({
       router.refresh();
     }
   };
-
-  const menuItems = [
-    {
-      label: "Ringkasan",
-      href: "/admin/dashboard",
-      icon: LayoutDashboard,
-      exact: true,
-    },
-    {
-      label: "Katalog Layanan",
-      href: "/admin/dashboard/layanan",
-      icon: Layers,
-      exact: false,
-    },
-    {
-      label: "Ulasan & Testimoni",
-      href: "/admin/dashboard/testimoni",
-      icon: MessageSquareHeart,
-      exact: false,
-    },
-    {
-      label: "Profil Perusahaan",
-      href: "/admin/dashboard/profil",
-      icon: Building2,
-      exact: false,
-    },
-  ];
 
   return (
     <div className="min-h-screen bg-slate-100 flex flex-col md:flex-row text-slate-800">
@@ -131,7 +135,7 @@ export default function AdminDashboardLayout({
 
           {/* Navigation Links */}
           <nav className="p-4 space-y-1.5">
-            {menuItems.map((item) => {
+            {ADMIN_MENU_ITEMS.map((item) => {
               const Icon = item.icon;
               const isActive = item.exact
                 ? pathname === item.href
